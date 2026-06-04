@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DukaHub — Mfumo wa Biashara</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060e08;color:#dff0e2;font-family:'Segoe UI',Arial,sans-serif;height:100vh;overflow:hidden;display:flex}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0c1810}::-webkit-scrollbar-thumb{background:#1a2e1e;border-radius:2px}
+a{color:inherit;text-decoration:none}
+/* Sidebar */
+#sidebar{width:220px;background:#0c1810;border-right:1px solid #1a2e1e;display:flex;flex-direction:column;transition:width .25s;overflow:hidden;flex-shrink:0}
+#sidebar.collapsed{width:58px}
+.logo{padding:16px 12px;border-bottom:1px solid #1a2e1e;display:flex;align-items:center;gap:8px}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#c8a84b,#e8d080);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.logo-text{overflow:hidden;white-space:nowrap}
+.logo-text h2{font-size:14px;font-weight:800;color:#dff0e2}
+.logo-text p{font-size:9px;color:#5a8464;text-transform:uppercase;letter-spacing:1px}
+nav{flex:1;padding:8px 0;overflow:hidden}
+.nav-item{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;border-radius:7px;margin:2px 5px;border-left:2px solid transparent;color:#5a8464;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;transition:all .15s}
+.nav-item:hover{background:#c8a84b11;color:#dff0e2}
+.nav-item.active{background:#c8a84b18;border-left-color:#c8a84b;color:#c8a84b;font-weight:700}
+.nav-ic{font-size:15px;flex-shrink:0}
+.sidebar-user{padding:8px 5px;border-top:1px solid #1a2e1e}
+.user-row{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#c8a84b,#10b981);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#060e08;flex-shrink:0}
+/* Main */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{padding:10px 18px;border-bottom:1px solid #1a2e1e;background:#0c1810;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.menu-btn{background:none;border:none;cursor:pointer;color:#5a8464;font-size:20px;padding:4px}
+.page-title{font-size:13px;font-weight:700;color:#dff0e2}
+.page-sub{font-size:10px;color:#5a8464}
+.topbar-right{display:flex;align-items:center;gap:7px}
+.search-box{position:relative}
+.search-box input{background:#111f14;border:1px solid #1a2e1e;border-radius:7px;padding:6px 10px 6px 26px;color:#dff0e2;font-family:inherit;font-size:11px;width:160px;outline:none}
+.search-box input:focus{border-color:#c8a84b}
+.search-ic{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:#5a8464}
+.icon-btn{background:#111f14;border:1px solid #1a2e1e;border-radius:7px;cursor:pointer;padding:6px 8px;font-size:15px;color:#dff0e2;position:relative}
+.notif-dot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#f87171;border:2px solid #0c1810}
+/* Content */
+#content{flex:1;overflow:auto;padding:18px}
+/* Cards */
+.card{background:#0c1810;border:1px solid #1a2e1e;border-radius:12px;padding:18px}
+.card:hover{border-color:#1a2e1e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+/* Metrics */
+.metric{display:flex;flex-direction:column;gap:8px}
+.metric-top{display:flex;justify-content:space-between;align-items:flex-start}
+.metric-ic{font-size:24px}
+.metric-change{font-size:11px;font-weight:700}
+.metric-val{font-size:22px;font-weight:800;color:#dff0e2}
+.metric-lbl{font-size:11px;color:#5a8464}
+/* Table */
+table{width:100%;border-collapse:collapse}
+th{padding:10px 12px;text-align:left;font-size:10px;font-weight:700;color:#5a8464;border-bottom:1px solid #1a2e1e;text-transform:uppercase;letter-spacing:1px}
+td{padding:12px 12px;font-size:12px;border-bottom:1px solid #1a2e1e22;vertical-align:middle}
+tr:hover td{background:#111f1444}
+/* Buttons */
+.btn{padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;transition:opacity .2s}
+.btn-gold{background:linear-gradient(135deg,#c8a84b,#e8d080);color:#060e08}
+.btn-ghost{background:#111f14;border:1px solid #1a2e1e;color:#dff0e2}
+.btn-del{background:#450a0a;border:1px solid #7f1d1d;color:#f87171}
+.btn:hover{opacity:.85}
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+/* Input */
+.inp{background:#111f14;border:1px solid #1a2e1e;border-radius:8px;padding:9px 12px;color:#dff0e2;font-family:inherit;font-size:13px;outline:none;width:100%}
+.inp:focus{border-color:#c8a84b}
+label{font-size:11px;color:#5a8464;display:block;margin-bottom:4px}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:200}
+.modal{background:#0c1810;border:1px solid #1a2e1e;border-radius:12px;padding:20px;width:440px;max-width:92vw}
+/* Toast */
+#toast{position:fixed;bottom:16px;right:16px;padding:11px 15px;border-radius:9px;font-weight:700;font-size:12px;z-index:999;display:none;align-items:center;gap:6px;box-shadow:0 8px 24px #00000080}
+/* Charts */
+.bar-wrap{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:8px}
+.bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(to top,#c8a84b,#e8d080);min-width:0;transition:opacity .2s;cursor:pointer}
+.bar:hover{opacity:.8}
+.bar-labels{display:flex;gap:4px;margin-top:4px}
+.bar-lbl{flex:1;text-align:center;font-size:9px;color:#5a8464}
+.pie-wrap{position:relative;display:flex;justify-content:center;margin:8px 0}
+/* Toggle */
+.toggle{width:38px;height:20px;border-radius:10px;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0}
+.toggle-dot{width:14px;height:14px;border-radius:50%;position:absolute;top:3px;transition:left .3s}
+/* Product card */
+.prod-card{background:#0c1810;border:1px solid #1a2e1e;border-radius:12px;padding:16px;transition:border-color .2s;cursor:default}
+.prod-card:hover{border-color:#c8a84b}
+/* Section */
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.sec-title{font-size:20px;font-weight:800;color:#dff0e2;margin-bottom:3px}
+.sec-sub{font-size:12px;color:#5a8464}
+/* Chat */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 130px)}
+.chat-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{display:flex;gap:8px;align-items:flex-start}
+.chat-msg.user{flex-direction:row-reverse}
+.msg-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.msg-av.ai{background:linear-gradient(135deg,#c8a84b,#e8d080);border:1px solid #c8a84b}
+.msg-av.user{background:#111f14;border:1px solid #1a2e1e}
+.msg-bubble{max-width:72%;padding:10px 13px;line-height:1.6;font-size:12px;white-space:pre-wrap;border-radius:4px 10px 10px 10px}
+.msg-bubble.ai{background:#111f14;border:1px solid #1a2e1e;color:#dff0e2}
+.msg-bubble.user{background:#c8a84b18;border:1px solid #c8a84b44;color:#dff0e2;border-radius:10px 4px 10px 10px}
+.chat-quick{padding:7px 12px;border-top:1px solid #1a2e1e;display:flex;gap:5px;flex-wrap:wrap}
+.quick-btn{padding:4px 9px;border-radius:13px;border:1px solid #1a2e1e;background:#111f14;color:#5a8464;cursor:pointer;font-size:10px;font-family:inherit;transition:all .2s}
+.quick-btn:hover{border-color:#c8a84b;color:#c8a84b}
+.chat-input{padding:10px;border-top:1px solid #1a2e1e;display:flex;gap:7px}
+.typing{display:flex;gap:5px;padding:10px 13px;background:#111f14;border:1px solid #1a2e1e;border-radius:4px 10px 10px 10px}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+.dot{width:6px;height:6px;border-radius:50%;background:#c8a84b;animation:dot 1.3s infinite}
+/* Filter tabs */
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftab{padding:5px 12px;border-radius:18px;border:1px solid #1a2e1e;background:#111f14;color:#5a8464;cursor:pointer;font-size:10px;font-weight:500;font-family:inherit;transition:all .2s}
+.ftab.active{border-color:#c8a84b;background:#c8a84b22;color:#c8a84b;font-weight:700}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🛍</div>
+    <div class="logo-text"><h2>DukaHub</h2><p>Biashara</p></div>
+  </div>
+  <nav id="nav">
+    <div class="nav-item active" data-page="dashboard"><span class="nav-ic">🏠</span><span>Dashibodi</span></div>
+    <div class="nav-item" data-page="products"><span class="nav-ic">📦</span><span>Bidhaa</span></div>
+    <div class="nav-item" data-page="orders"><span class="nav-ic">🛒</span><span>Oda</span></div>
+    <div class="nav-item" data-page="customers"><span class="nav-ic">👥</span><span>Wateja</span></div>
+    <div class="nav-item" data-page="ai"><span class="nav-ic">🤖</span><span>AI Msaidizi</span></div>
+    <div class="nav-item" data-page="marketing"><span class="nav-ic">📣</span><span>Masoko</span></div>
+    <div class="nav-item" data-page="finance"><span class="nav-ic">💳</span><span>Hesabu</span></div>
+    <div class="nav-item" data-page="reports"><span class="nav-ic">📊</span><span>Ripoti</span></div>
+    <div class="nav-item" data-page="settings"><span class="nav-ic">⚙️</span><span>Mipangilio</span></div>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-row">
+      <div class="avatar">A</div>
+      <div id="user-info" style="overflow:hidden;white-space:nowrap">
+        <div style="font-size:11px;font-weight:700;color:#dff0e2">Admin</div>
+        <div style="font-size:9px;color:#5a8464">Mmiliki</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div><div class="page-title" id="page-title">Dashibodi</div><div class="page-sub">DukaHub</div></div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box"><span class="search-ic">🔍</span><input placeholder="Tafuta..."></div>
+      <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+    </div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const C={gold:"#c8a84b",goldLt:"#e8d080",green:"#4ade80",red:"#f87171",blue:"#60a5fa",orange:"#fb923c",violet:"#a78bfa",muted:"#5a8464"};
+const fmt=n=>n>=1e6?`TZS ${(n/1e6).toFixed(1)}M`:n>=1e3?`TZS ${(n/1e3).toFixed(0)}K`:`TZS ${n.toLocaleString()}`;
+const badge=(txt,bg,fg)=>`<span class="badge" style="background:${bg};color:${fg}">${txt}</span>`;
+
+let prods=[
+  {id:"P001",name:"Simu Samsung Galaxy S24",cat:"Elektroniki",price:850000,stock:45,sales:234,img:"📱"},
+  {id:"P002",name:"Kanzu ya Kiswahili",cat:"Nguo",price:45000,stock:120,sales:567,img:"👗"},
+  {id:"P003",name:"Laptop HP ProBook",cat:"Elektroniki",price:1200000,stock:12,sales:89,img:"💻"},
+  {id:"P004",name:"Kikapu cha Nyumba",cat:"Nyumba",price:25000,stock:0,sales:345,img:"🧺"},
+  {id:"P005",name:"Viatu vya Ngozi",cat:"Nguo",price:120000,stock:67,sales:123,img:"👟"},
+  {id:"P006",name:"Friji LG 300L",cat:"Nyumba",price:780000,stock:8,sales:45,img:"🧊"}
+];
+let ords=[
+  {id:"ORD-001",customer:"Amina Hassan",phone:"+255 712 345 678",product:"Samsung Galaxy S24",qty:1,total:850000,status:"delivered",date:"2024-07-15"},
+  {id:"ORD-002",customer:"John Mwangi",phone:"+254 722 987 654",product:"Laptop HP ProBook",qty:1,total:1200000,status:"processing",date:"2024-07-18"},
+  {id:"ORD-003",customer:"Fatuma Salim",phone:"+255 755 111 222",product:"Kanzu ya Kiswahili",qty:3,total:135000,status:"shipped",date:"2024-07-19"},
+  {id:"ORD-004",customer:"Peter Odhiambo",phone:"+254 733 444 555",product:"Viatu vya Ngozi",qty:2,total:240000,status:"pending",date:"2024-07-20"},
+  {id:"ORD-005",customer:"Grace Kimani",phone:"+254 700 666 777",product:"Friji LG 300L",qty:1,total:780000,status:"cancelled",date:"2024-07-20"}
+];
+const custs=[
+  {id:"C001",name:"Amina Hassan",email:"amina@gmail.com",phone:"+255 712 345 678",city:"Dar es Salaam",orders:12,spent:4500000,joined:"2023-01-15",tier:"vip"},
+  {id:"C002",name:"John Mwangi",email:"john@yahoo.com",phone:"+254 722 987 654",city:"Nairobi",orders:8,spent:2800000,joined:"2023-03-22",tier:"regular"},
+  {id:"C003",name:"Fatuma Salim",email:"fatuma@gmail.com",phone:"+255 755 111 222",city:"Zanzibar",orders:23,spent:8900000,joined:"2022-11-08",tier:"vip"},
+  {id:"C004",name:"Peter Odhiambo",email:"peter@gmail.com",phone:"+254 733 444 555",city:"Mombasa",orders:3,spent:450000,joined:"2024-02-14",tier:"new"},
+  {id:"C005",name:"Grace Kimani",email:"grace@gmail.com",phone:"+254 700 666 777",city:"Kisumu",orders:15,spent:6200000,joined:"2023-05-30",tier:"vip"}
+];
+const txns=[
+  {id:"TXN001",desc:"Amina Hassan",amount:850000,type:"in",method:"M-Pesa",date:"2024-07-20",status:"done"},
+  {id:"TXN002",desc:"John Mwangi",amount:1200000,type:"in",method:"Tigo Pesa",date:"2024-07-19",status:"done"},
+  {id:"TXN003",desc:"Gharama Usafirishaji",amount:-45000,type:"out",method:"—",date:"2024-07-18",status:"done"},
+  {id:"TXN004",desc:"Kununua Bidhaa",amount:-320000,type:"out",method:"—",date:"2024-07-18",status:"done"},
+  {id:"TXN005",desc:"Grace Kimani",amount:780000,type:"in",method:"M-Pesa",date:"2024-07-17",status:"pending"}
+];
+const revData=[{m:"Jan",v:4.2},{m:"Feb",v:3.8},{m:"Mar",v:5.1},{m:"Apr",v:4.7},{m:"Mei",v:6.2},{m:"Jun",v:5.8},{m:"Jul",v:7.1}];
+const OS={delivered:{bg:"#14532d",fg:C.green,lbl:"Imefikishwa"},processing:{bg:"#1e3a5f",fg:C.blue,lbl:"Inashughulikiwa"},shipped:{bg:"#312e81",fg:C.violet,lbl:"Imepelekwa"},pending:{bg:"#431407",fg:C.orange,lbl:"Inasubiri"},cancelled:{bg:"#450a0a",fg:C.red,lbl:"Imefutwa"}};
+const TS={vip:{bg:"#2a1800",fg:C.gold,lbl:"VIP"},regular:{bg:"#0d2014",fg:C.green,lbl:"Kawaida"},new:{bg:"#0d1e33",fg:C.blue,lbl:"Mpya"}};
+let msgs=[{role:"assistant",content:"Karibu DukaHub! 🎉\n\nMimi ni msaidizi wako wa AI. Ninaweza kukusaidia na:\n• Uchambuzi wa mauzo\n• Usimamizi wa wateja\n• Mikakati ya biashara\n\nUnahitaji msaada gani leo?"}];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function notify(msg,type="ok"){
+  const t=document.getElementById("toast");
+  t.style.cssText=`display:flex;background:${type==="err"?"#450a0a":"#14532d"};border:1px solid ${type==="err"?C.red:C.green};color:${type==="err"?C.red:C.green}`;
+  t.innerHTML=(type==="err"?"✕ ":"✓ ")+msg;
+  setTimeout(()=>t.style.display="none",3000);
+}
+function setPage(id){
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===id));
+  const titles={dashboard:"Dashibodi",products:"Bidhaa",orders:"Oda",customers:"Wateja",ai:"AI Msaidizi",marketing:"Masoko",finance:"Hesabu",reports:"Ripoti",settings:"Mipangilio"};
+  document.getElementById("page-title").textContent=titles[id]||id;
+  const pages={dashboard:renderDashboard,products:renderProducts,orders:renderOrders,customers:renderCustomers,ai:renderAI,marketing:renderMarketing,finance:renderFinance,reports:renderReports,settings:renderSettings};
+  if(pages[id]) pages[id]();
+}
+function toggleSidebar(){
+  const s=document.getElementById("sidebar");
+  s.classList.toggle("collapsed");
+  const ui=document.getElementById("user-info");
+  if(ui) ui.style.display=s.classList.contains("collapsed")?"none":"block";
+}
+document.getElementById("nav").addEventListener("click",e=>{
+  const item=e.target.closest(".nav-item");
+  if(item) setPage(item.dataset.page);
+});
+
+// ── Bar Chart ─────────────────────────────────────────────────────────────────
+function barChart(data,h=120){
+  const max=Math.max(...data.map(d=>d.v));
+  return`<div class="bar-wrap" style="height:${h}px">${data.map(d=>`<div class="bar" style="height:${Math.round(d.v/max*h)}px" title="TZS ${d.v}M"></div>`).join("")}</div><div class="bar-labels">${data.map(d=>`<div class="bar-lbl">${d.m}</div>`).join("")}</div>`;
+}
+
+// ── SVG Pie ───────────────────────────────────────────────────────────────────
+function pieChart(data){
+  const cats=[{n:"Nguo",v:35,c:C.gold},{n:"Elektroniki",v:28,c:C.green},{n:"Nyumba",v:18,c:C.blue},{n:"Chakula",v:12,c:C.orange},{n:"Michezo",v:7,c:C.red}];
+  let total=0,paths="";
+  const cx=70,cy=70,r=55,ri=35;
+  cats.forEach(c=>{
+    const start=total/100*Math.PI*2-Math.PI/2;
+    total+=c.v;
+    const end=total/100*Math.PI*2-Math.PI/2;
+    const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start);
+    const x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);
+    const xi1=cx+ri*Math.cos(start),yi1=cy+ri*Math.sin(start);
+    const xi2=cx+ri*Math.cos(end),yi2=cy+ri*Math.sin(end);
+    const lg=c.v>50?1:0;
+    paths+=`<path d="M${x1},${y1} A${r},${r} 0 ${lg},1 ${x2},${y2} L${xi2},${yi2} A${ri},${ri} 0 ${lg},0 ${xi1},${yi1} Z" fill="${c.c}" opacity=".9"/>`;
+  });
+  return`<div style="display:flex;align-items:center;gap:14px">
+    <svg width="140" height="140" viewBox="0 0 140 140">${paths}</svg>
+    <div>${cats.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:6px;gap:20px"><div style="display:flex;align-items:center;gap:5px"><div style="width:8px;height:8px;border-radius:2px;background:${c.c}"></div><span style="color:#5a8464">${c.n}</span></div><span style="font-weight:700">${c.v}%</span></div>`).join("")}</div>
+  </div>`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  document.getElementById("content").innerHTML=`
+    <div style="margin-bottom:20px"><h1 style="font-size:24px;font-weight:800">Habari! 👋</h1><p style="color:#5a8464;font-size:12px;margin-top:2px">Muhtasari wa biashara yako leo</p></div>
+    <div class="grid4" style="margin-bottom:14px">
+      ${[{l:"Mapato Leo",v:"TZS 2.4M",c:"+18%",up:true,ic:"💰"},{l:"Oda Mpya",v:"47",c:"+12%",up:true,ic:"🛒"},{l:"Wateja Wapya",v:"23",c:"+8%",up:true,ic:"👥"},{l:"Bidhaa Zinazoisha",v:"3",c:"−2",up:false,ic:"⚠️"}].map(m=>`
+        <div class="card metric">
+          <div class="metric-top"><span class="metric-ic">${m.ic}</span><span class="metric-change" style="color:${m.up?C.green:C.red}">${m.up?"↑":"↓"}${m.c}</span></div>
+          <div class="metric-val">${m.v}</div><div class="metric-lbl">${m.l}</div>
+        </div>`).join("")}
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px"><div><div style="font-size:13px;font-weight:700">Mapato ya Miezi 7</div><div style="font-size:10px;color:#5a8464">Trend ya ukuaji</div></div><span style="font-size:16px;font-weight:800;color:${C.gold}">TZS 37.9M</span></div>
+        ${barChart(revData,110)}
+      </div>
+      <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:8px">Makundi ya Mauzo</div>${pieChart()}</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+        <span style="font-size:13px;font-weight:700">Oda za Hivi Karibuni</span>
+        <button class="btn btn-ghost" onclick="setPage('orders')">Ona Zote →</button>
+      </div>
+      <table><thead><tr>${["Nambari","Mteja","Bidhaa","Jumla","Hali","Tarehe"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${ords.slice(0,4).map(o=>`<tr>
+        <td style="color:${C.gold};font-weight:700;font-size:11px">${o.id}</td>
+        <td>${o.customer}</td><td style="color:#5a8464">${o.product}</td>
+        <td><b style="color:${C.goldLt}">${fmt(o.total)}</b></td>
+        <td>${badge(OS[o.status].lbl,OS[o.status].bg,OS[o.status].fg)}</td>
+        <td style="color:#5a8464;font-size:11px">${o.date}</td>
+      </tr>`).join("")}</tbody></table>
+    </div>`;
+}
+
+// ── PRODUCTS ──────────────────────────────────────────────────────────────────
+function renderProducts(){
+  const sl=n=>n===0?["Imeisha",C.red]:n<15?["Kidogo",C.orange]:["Inatosha",C.green];
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Bidhaa</div><div class="sec-sub">${prods.length} bidhaa kwenye duka</div></div>
+      <button class="btn btn-gold" onclick="showAddModal()">+ Ongeza Bidhaa</button></div>
+    <div class="grid3" id="prod-grid">
+      ${prods.map(p=>{const[sl_,sc]=sl(p.stock);return`
+        <div class="prod-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:34px">${p.img}</span>${badge(sl_,sc+"22",sc)}</div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:2px">${p.name}</div>
+          <div style="font-size:11px;color:#5a8464;margin-bottom:10px">${p.cat}</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:15px;font-weight:800;color:${C.gold}">${fmt(p.price)}</span><span style="font-size:10px;color:#5a8464">Stoki: ${p.stock}</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #1a2e1e;padding-top:9px">
+            <span style="font-size:10px;color:#5a8464">${p.sales} mauzo</span>
+            <button class="btn btn-del" style="padding:4px 8px;font-size:10px" onclick="delProd('${p.id}')">🗑 Futa</button>
+          </div>
+        </div>`}).join("")}
+    </div>
+    <div id="add-modal" class="modal-bg hidden">
+      <div class="modal">
+        <div style="display:flex;justify-content:space-between;margin-bottom:18px"><span style="font-size:15px;font-weight:700">Bidhaa Mpya</span><button onclick="closeModal()" style="background:none;border:none;cursor:pointer;color:#5a8464;font-size:18px">✕</button></div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><label>Jina *</label><input class="inp" id="f-name" placeholder="Jina la bidhaa..."></div>
+          <div class="grid2">
+            <div><label>Kundi</label><select class="inp" id="f-cat">${["Elektroniki","Nguo","Nyumba","Chakula","Michezo"].map(v=>`<option style="background:#111f14">${v}</option>`).join("")}</select></div>
+            <div><label>Ikoni</label><select class="inp" id="f-img">${["📦","📱","💻","👗","👟","🧊","🧺","🎮"].map(v=>`<option>${v}</option>`).join("")}</select></div>
+          </div>
+          <div class="grid2">
+            <div><label>Bei (TZS) *</label><input class="inp" id="f-price" type="number" placeholder="0"></div>
+            <div><label>Stoki *</label><input class="inp" id="f-stock" type="number" placeholder="0"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeModal()">Ghairi</button>
+            <button class="btn btn-gold" style="flex:1;justify-content:center" onclick="addProd()">Hifadhi</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+function showAddModal(){document.getElementById("add-modal").classList.remove("hidden")}
+function closeModal(){document.getElementById("add-modal").classList.add("hidden")}
+function addProd(){
+  const n=document.getElementById("f-name").value;
+  const pr=document.getElementById("f-price").value;
+  const st=document.getElementById("f-stock").value;
+  if(!n||!pr||!st){notify("Jaza sehemu zote!","err");return}
+  prods.push({id:`P${String(prods.length+1).padStart(3,"0")}`,name:n,cat:document.getElementById("f-cat").value,price:+pr,stock:+st,sales:0,img:document.getElementById("f-img").value});
+  closeModal();notify("Bidhaa imeongezwa!");renderProducts();
+}
+function delProd(id){prods=prods.filter(p=>p.id!==id);notify("Bidhaa imefutwa","err");renderProducts()}
+
+// ── ORDERS ────────────────────────────────────────────────────────────────────
+let ordFilter="all";
+function renderOrders(){
+  const filtered=ordFilter==="all"?ords:ords.filter(o=>o.status===ordFilter);
+  const tabs=[{k:"all",l:"Zote"},{k:"pending",l:"Zinasubiri"},{k:"processing",l:"Zinashughulikiwa"},{k:"shipped",l:"Zimepelekwa"},{k:"delivered",l:"Zimefika"},{k:"cancelled",l:"Zimefutwa"}];
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Oda</div><div class="sec-sub">${ords.length} oda zote · ${ords.filter(o=>o.status==="pending").length} zinasubiri</div></div></div>
+    <div class="filter-tabs">${tabs.map(t=>`<button class="ftab${ordFilter===t.k?" active":""}" onclick="setOrdFilter('${t.k}')">${t.l}</button>`).join("")}</div>
+    <div class="card"><table><thead><tr>${["Nambari","Mteja","Bidhaa","Jumla","Hali","Tarehe","Kitendo"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${filtered.map(o=>`<tr>
+        <td style="color:${C.gold};font-weight:700;font-size:11px">${o.id}</td>
+        <td><div style="font-weight:600">${o.customer}</div><div style="font-size:10px;color:#5a8464">${o.phone}</div></td>
+        <td>${o.product}<div style="font-size:10px;color:#5a8464">x${o.qty}</div></td>
+        <td><b style="color:${C.goldLt}">${fmt(o.total)}</b></td>
+        <td>${badge(OS[o.status].lbl,OS[o.status].bg,OS[o.status].fg)}</td>
+        <td style="color:#5a8464;font-size:11px">${o.date}</td>
+        <td>${o.status==="pending"?`<button class="btn btn-ghost" style="padding:4px 8px;font-size:10px" onclick="updOrd('${o.id}','processing')">✓ Kubali</button>`:o.status==="processing"?`<button class="btn btn-gold" style="padding:4px 8px;font-size:10px" onclick="updOrd('${o.id}','shipped')">🚚 Peleka</button>`:o.status==="shipped"?`<button class="btn btn-gold" style="padding:4px 8px;font-size:10px" onclick="updOrd('${o.id}','delivered')">✓ Fika</button>`:""}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+}
+function setOrdFilter(f){ordFilter=f;renderOrders()}
+function updOrd(id,s){ords=ords.map(o=>o.id===id?{...o,status:s}:o);notify("Hali imebadilishwa!");renderOrders()}
+
+// ── CUSTOMERS ─────────────────────────────────────────────────────────────────
+function renderCustomers(){
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Wateja</div><div class="sec-sub">${custs.length} wateja · ${custs.filter(c=>c.tier==="vip").length} VIP</div></div>
+      <button class="btn btn-gold">✉ Tuma Ujumbe</button></div>
+    <div class="grid3" style="margin-bottom:14px">
+      ${[{l:"Jumla Mapato",v:fmt(custs.reduce((a,c)=>a+c.spent,0)),ic:"💰"},{l:"Wastani Oda",v:(custs.reduce((a,c)=>a+c.orders,0)/custs.length).toFixed(1),ic:"🛒"},{l:"Wateja VIP",v:custs.filter(c=>c.tier==="vip").length,ic:"⭐"}].map(m=>`
+        <div class="card" style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">${m.ic}</span><div><div style="font-size:18px;font-weight:800">${m.v}</div><div style="font-size:11px;color:#5a8464">${m.l}</div></div></div>`).join("")}
+    </div>
+    <div class="card"><table><thead><tr>${["Mteja","Mawasiliano","Mji","Oda","Matumizi","Aina"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${custs.map(c=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#c8a84b,#10b981);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#060e08;flex-shrink:0">${c.name[0]}</div><div><div style="font-weight:600;font-size:12px">${c.name}</div><div style="font-size:10px;color:#5a8464">${c.id}</div></div></div></td>
+        <td><div style="font-size:11px">${c.email}</div><div style="font-size:10px;color:#5a8464">${c.phone}</div></td>
+        <td style="color:#5a8464;font-size:11px">${c.city}</td>
+        <td><b>${c.orders}</b></td>
+        <td><b style="color:${C.goldLt}">${fmt(c.spent)}</b></td>
+        <td>${badge(TS[c.tier].lbl,TS[c.tier].bg,TS[c.tier].fg)}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+}
+
+// ── AI CHAT ───────────────────────────────────────────────────────────────────
+function renderAI(){
+  document.getElementById("content").innerHTML=`
+    <div style="margin-bottom:14px"><div class="sec-title">AI Msaidizi</div><div class="sec-sub">Powered na Claude · Kiswahili · 24/7</div></div>
+    <div class="card chat-wrap">
+      <div class="chat-msgs" id="chat-msgs">${renderMsgs()}</div>
+      <div class="chat-quick">
+        ${["Muhtasari wa mauzo","Bidhaa zinazoisha","Ushauri wa masoko","Wateja wa VIP"].map(q=>`<button class="quick-btn" onclick="setAiInput('${q}')">${q}</button>`).join("")}
+      </div>
+      <div class="chat-input">
+        <input class="inp" id="ai-input" placeholder="Andika swali lako... (Enter = Tuma)" onkeydown="if(event.key==='Enter')sendAI()">
+        <button class="btn btn-gold" onclick="sendAI()" style="padding:9px 13px">➤</button>
+      </div>
+    </div>`;
+  scrollChat();
+}
+function renderMsgs(){
+  return msgs.map(m=>`<div class="chat-msg ${m.role}">
+    <div class="msg-av ${m.role==="assistant"?"ai":"user"}">${m.role==="assistant"?"🤖":"👤"}</div>
+    <div class="msg-bubble ${m.role==="assistant"?"ai":"user"}">${m.content}</div>
+  </div>`).join("")+`<div id="chat-end"></div>`;
+}
+function scrollChat(){setTimeout(()=>{const e=document.getElementById("chat-end");if(e)e.scrollIntoView({behavior:"smooth"})},50)}
+function setAiInput(q){const i=document.getElementById("ai-input");if(i)i.value=q}
+async function sendAI(){
+  const inp=document.getElementById("ai-input");
+  if(!inp||!inp.value.trim()) return;
+  const q=inp.value.trim();inp.value="";
+  msgs.push({role:"user",content:q});
+  const mc=document.getElementById("chat-msgs");
+  if(mc){mc.innerHTML=renderMsgs()+'<div class="chat-msg"><div class="msg-av ai">🤖</div><div class="typing"><div class="dot" style="animation-delay:0ms"></div><div class="dot" style="animation-delay:150ms"></div><div class="dot" style="animation-delay:300ms"></div></div></div><div id="chat-end"></div>';scrollChat();}
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:800,system:"Wewe ni msaidizi wa AI wa biashara ya ecommerce DukaHub Tanzania/Kenya. Jibu kwa Kiswahili daima. Toa ushauri mfupi na wa vitendo.",messages:msgs.map(m=>({role:m.role,content:m.content}))})});
+    const d=await r.json();
+    msgs.push({role:"assistant",content:d.content?.[0]?.text||"Samahani, jaribu tena."});
+  }catch{msgs.push({role:"assistant",content:"Tatizo la mtandao. Jaribu tena."});}
+  if(mc){mc.innerHTML=renderMsgs();scrollChat();}
+}
+
+// ── MARKETING ─────────────────────────────────────────────────────────────────
+function renderMarketing(){
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Masoko</div><div class="sec-sub">Tuma ujumbe na kampeni kwa wateja</div></div></div>
+    <div class="grid2">
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px">Tuma Ujumbe Mpya</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div><label>Walengwa</label><select class="inp" id="mkt-target">
+            <option value="all">Wote (${custs.length})</option>
+            <option value="vip">VIP (${custs.filter(c=>c.tier==="vip").length})</option>
+            <option value="regular">Wa Kawaida</option><option value="new">Wapya</option>
+          </select></div>
+          <div><label>Ujumbe</label><textarea class="inp" id="mkt-msg" rows="4" placeholder="Andika ujumbe..." style="resize:vertical"></textarea></div>
+          <div style="background:#c8a84b11;border:1px solid #c8a84b33;border-radius:8px;padding:9px;font-size:12px;color:#5a8464">👥 Utatuma kwa wateja <span id="mkt-count" style="color:${C.gold};font-weight:700">${custs.length}</span></div>
+          <button class="btn btn-gold" onclick="sendCampaign()">⚡ Tuma Sasa</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px">Violezo vya Haraka</div>
+        ${[{i:"🎉",t:"Karibu Mteja Mpya"},{i:"🏷️",t:"Punguzo la Bei"},{i:"📦",t:"Bidhaa Mpya"},{i:"⭐",t:"Zawadi VIP"},{i:"🔔",t:"Kumbusho la Oda"}].map(t=>`
+          <div onclick="document.getElementById('mkt-msg').value='${t.t}: Habari kutoka DukaHub!'" style="display:flex;gap:9px;padding:9px 10px;border-radius:8px;border:1px solid #1a2e1e;cursor:pointer;margin-bottom:7px;transition:border-color .2s" onmouseover="this.style.borderColor='#c8a84b'" onmouseout="this.style.borderColor='#1a2e1e'">
+            <span style="font-size:18px">${t.i}</span><span style="font-size:12px;font-weight:600;align-self:center">${t.t}</span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+  document.getElementById("mkt-target").onchange=function(){
+    const cnt=this.value==="all"?custs.length:this.value==="vip"?custs.filter(c=>c.tier==="vip").length:this.value==="regular"?custs.filter(c=>c.tier==="regular").length:custs.filter(c=>c.tier==="new").length;
+    document.getElementById("mkt-count").textContent=cnt;
+  };
+}
+function sendCampaign(){
+  const msg=document.getElementById("mkt-msg").value;
+  if(!msg){notify("Andika ujumbe kwanza!","err");return}
+  const cnt=document.getElementById("mkt-count").textContent;
+  notify(`Ujumbe umetumwa kwa wateja ${cnt}!`);
+  document.getElementById("mkt-msg").value="";
+}
+
+// ── FINANCE ───────────────────────────────────────────────────────────────────
+function renderFinance(){
+  const tIn=txns.filter(t=>t.type==="in").reduce((a,t)=>a+t.amount,0);
+  const tOut=Math.abs(txns.filter(t=>t.type==="out").reduce((a,t)=>a+t.amount,0));
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Hesabu</div><div class="sec-sub">Mapato, gharama, na faida</div></div></div>
+    <div class="grid3" style="margin-bottom:14px">
+      ${[{l:"Jumla Mapato",v:fmt(tIn),ic:"📈",c:C.green},{l:"Jumla Gharama",v:fmt(tOut),ic:"📉",c:C.red},{l:"Faida Halisi",v:fmt(tIn-tOut),ic:"💰",c:C.gold}].map(m=>`
+        <div class="card" style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">${m.ic}</span><div><div style="font-size:18px;font-weight:800;color:${m.c}">${m.v}</div><div style="font-size:11px;color:#5a8464">${m.l}</div></div></div>`).join("")}
+    </div>
+    <div class="card"><table><thead><tr>${["ID","Maelezo","Kiasi","Njia","Aina","Tarehe","Hali"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${txns.map(t=>`<tr>
+        <td style="color:${C.gold};font-weight:700;font-size:10px">${t.id}</td>
+        <td style="font-size:12px">${t.desc}</td>
+        <td><b style="color:${t.amount>0?C.green:C.red}">${t.amount>0?"+":""}${fmt(Math.abs(t.amount))}</b></td>
+        <td style="color:#5a8464;font-size:11px">${t.method}</td>
+        <td>${badge(t.type==="in"?"Mapato":"Gharama",t.type==="in"?`${C.green}22`:`${C.red}22`,t.type==="in"?C.green:C.red)}</td>
+        <td style="color:#5a8464;font-size:11px">${t.date}</td>
+        <td>${badge(t.status==="done"?"✓ Imekamilika":"⏳ Inasubiri",t.status==="done"?`${C.green}22`:`${C.orange}22`,t.status==="done"?C.green:C.orange)}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────────
+function renderReports(){
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Ripoti</div><div class="sec-sub">Uchambuzi wa kina wa biashara</div></div></div>
+    <div class="grid2">
+      <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:12px">📊 Mapato kwa Mwezi (TZS Milioni)</div>${barChart(revData,120)}</div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px">🏆 Bidhaa Zinazoongoza</div>
+        ${[...prods].sort((a,b)=>b.sales-a.sales).slice(0,5).map((p,i)=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:11px">
+            <span style="font-size:11px;width:14px;color:${i<3?C.gold:"#5a8464"};font-weight:800">${i+1}</span>
+            <span style="font-size:15px">${p.img}</span>
+            <div style="flex:1"><div style="font-size:11px;font-weight:600;margin-bottom:3px">${p.name}</div>
+              <div style="height:3px;background:#111f14;border-radius:2px"><div style="height:100%;width:${Math.round(p.sales/567*100)}%;background:linear-gradient(90deg,#c8a84b,#e8d080);border-radius:2px"></div></div>
+            </div><span style="font-size:11px;font-weight:800;color:${C.gold}">${p.sales}</span>
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px">📦 Hali ya Oda</div>
+        ${Object.entries(OS).map(([k,v])=>{const cnt=ords.filter(o=>o.status===k).length;return`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
+            <div style="display:flex;align-items:center;gap:7px"><div style="width:8px;height:8px;border-radius:2px;background:${v.fg}"></div><span style="font-size:11px;color:#5a8464">${v.lbl}</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="width:90px;height:4px;background:#111f14;border-radius:2px"><div style="height:100%;width:${Math.round(cnt/ords.length*100)}%;background:${v.fg};border-radius:2px"></div></div><span style="font-size:11px;font-weight:800;min-width:14px">${cnt}</span></div>
+          </div>`}).join("")}
+      </div>
+      <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:14px">🥧 Makundi ya Mauzo</div>${pieChart()}</div>
+    </div>`;
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function renderSettings(){
+  document.getElementById("content").innerHTML=`
+    <div class="sec-head"><div><div class="sec-title">Mipangilio</div><div class="sec-sub">Sanidi duka na mfumo wako</div></div></div>
+    <div class="grid2">
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px">🏪 Taarifa za Duka</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><label>Jina la Duka</label><input class="inp" value="DukaHub Online"></div>
+          <div><label>Sarafu</label><select class="inp"><option>TZS - Shilingi ya Tanzania</option><option>KES - Shilingi ya Kenya</option><option>USD - Dola ya Marekani</option></select></div>
+          <div><label>Lugha</label><select class="inp"><option>Kiswahili</option><option>English</option></select></div>
+          <button class="btn btn-gold" onclick="notify('Mipangilio imehifadhiwa!')">✓ Hifadhi</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:14px">🔔 Arifa</div>
+          ${[{k:"email",l:"📧 Barua Pepe",on:true},{k:"sms",l:"💬 SMS",on:false},{k:"push",l:"📱 Simu",on:true}].map(n=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1a2e1e22">
+              <span style="font-size:12px;font-weight:600">${n.l}</span>
+              <div class="toggle" id="tog-${n.k}" style="background:${n.on?C.gold:"#111f14"}" onclick="toggleNotif('${n.k}')">
+                <div class="toggle-dot" style="background:${n.on?"#060e08":C.muted};left:${n.on?"21px":"3px"}"></div>
+              </div>
+            </div>`).join("")}
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:12px">💳 Njia za Malipo</div>
+          ${[{n:"M-Pesa",e:true,i:"💚"},{n:"Tigo Pesa",e:true,i:"🔵"},{n:"Airtel Money",e:false,i:"🔴"},{n:"Benki / EFT",e:false,i:"🏦"}].map(p=>`
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1a2e1e22">
+              <span>${p.i}</span><span style="flex:1;font-size:12px;font-weight:600">${p.n}</span>
+              ${badge(p.e?"Imewezeshwa":"Imezimwa",p.e?`${C.green}22`:"#111f14",p.e?C.green:C.muted)}
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+}
+function toggleNotif(k){
+  const t=document.getElementById("tog-"+k);
+  const dot=t.querySelector(".toggle-dot");
+  const on=dot.style.left==="3px";
+  t.style.background=on?C.gold:"#111f14";
+  dot.style.background=on?"#060e08":C.muted;
+  dot.style.left=on?"21px":"3px";
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>
